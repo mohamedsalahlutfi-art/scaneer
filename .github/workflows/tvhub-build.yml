@@ -1,0 +1,33 @@
+name: TV Hub build
+on:
+  push:
+    tags: ['tvhub-v*']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Signing key
+        env:
+          KS: ${{ secrets.TVHUB_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Add the TVHUB_KEYSTORE_B64 secret (base64 of tvhub-debug.jks) so updates stay installable"; exit 1; fi
+          echo "$KS" | base64 -d > tvhub-debug.jks
+      - run: gradle --no-daemon :tv-launcher:assembleRelease :phone-app:assembleRelease
+      - run: |
+          mkdir out
+          cp tv-launcher/build/outputs/apk/release/tv-launcher-release.apk out/TV-Hub-Launcher.apk
+          cp phone-app/build/outputs/apk/release/phone-app-release.apk out/TV-Hub-Remote.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: out/*.apk }
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/tvhub-v')
+        uses: softprops/action-gh-release@v2
+        with: { files: out/*.apk }

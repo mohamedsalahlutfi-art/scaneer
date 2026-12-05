@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c1030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TV Hub">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>TV Hub</title>
+</head>
+<body>
+<div id="app">
+
+  <!-- pairing -->
+  <section id="pair" class="screen hidden">
+    <img src="icon-192.png" class="logo" alt="">
+    <h1>اقتران مع الشاشة</h1>
+    <p class="muted">اضغط على الشاشة «رمز الاقتران» واكتب الأرقام الستة هنا</p>
+    <input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" class="pin">
+    <button id="pairBtn" class="primary">اقتران</button>
+    <p id="pairErr" class="err"></p>
+  </section>
+
+  <!-- main -->
+  <section id="main" class="hidden">
+    <header>
+      <div>
+        <div class="next-label">الصلاة القادمة</div>
+        <div class="next"><span id="nextName">--</span> <span id="nextCount" class="gold">--:--:--</span></div>
+      </div>
+      <div id="nowPlaying" class="np hidden"></div>
+    </header>
+    <div id="adhanBanner" class="banner hidden">
+      <span id="adhanLabel"></span>
+      <button id="adhanStop">إيقاف</button>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- remote -->
+    <div class="tab" id="tab-remote">
+      <div class="dpad">
+        <button class="k up" data-key="up" aria-label="أعلى">▲</button>
+        <button class="k left" data-key="left" aria-label="يسار">◀</button>
+        <button class="k ok" data-key="ok">OK</button>
+        <button class="k right" data-key="right" aria-label="يمين">▶</button>
+        <button class="k down" data-key="down" aria-label="أسفل">▼</button>
+      </div>
+      <div class="row3">
+        <button class="k" data-key="back">رجوع</button>
+        <button class="k" data-key="home">الرئيسية</button>
+        <button class="k" data-key="menu">قائمة</button>
+      </div>
+      <div class="row3">
+        <button class="k" data-key="vol_down">صوت −</button>
+        <button class="k" data-key="mute">كتم</button>
+        <button class="k" data-key="vol_up">صوت +</button>
+      </div>
+      <div class="row5">
+        <button class="k" data-key="prev">⏮</button>
+        <button class="k" data-key="rewind">⏪</button>
+        <button class="k" data-key="play_pause">⏯</button>
+        <button class="k" data-key="ff">⏩</button>
+        <button class="k" data-key="next">⏭</button>
+      </div>
+      <div class="textrow">
+        <input id="txt" placeholder="اكتب نص للشاشة (بحث، كلمة سر…)" autocomplete="off">
+        <button id="txtSend" class="primary">إرسال</button>
+      </div>
+      <h3>المفضلة <span class="muted small">(اضغط مطوّلًا على أي تطبيق لتثبيته هنا)</span></h3>
+      <div id="favs" class="appgrid"></div>
+      <button class="k power" data-key="power">⏻ تشغيل / إطفاء</button>
+    </div>
+
+    <!-- apps -->
+    <div class="tab hidden" id="tab-apps">
+      <input id="appFilter" placeholder="ابحث عن تطبيق…" autocomplete="off">
+      <div id="apps" class="appgrid"></div>
+    </div>
+
+    <!-- prayer -->
+    <div class="tab hidden" id="tab-prayer">
+      <h2 id="cityName">مواقيت الصلاة</h2>
+      <p id="noTimes" class="err hidden">الشاشة ما قدرت تجيب المواقيت (تأكد من الإنترنت).</p>
+      <div id="prayerList"></div>
+      <p class="muted small">المواقيت من واجهة Aladhan (طريقة دبي). لو فيه فرق دقيقة أو دقيقتين عن التقويم الرسمي، عدّل بأزرار + / − بجانب كل صلاة.</p>
+      <button id="refreshTimes">تحديث المواقيت</button>
+
+      <h3>مكتبة الأذان</h3>
+      <div id="adhanFiles"></div>
+      <div class="card">
+        <label class="filebtn">رفع ملف صوت من الجهاز
+          <input type="file" id="upload" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac,.opus" hidden>
+        </label>
+        <div class="textrow">
+          <input id="adhanUrl" placeholder="رابط مباشر لملف صوت (mp3…)" dir="ltr">
+          <button id="adhanUrlGo">تحميل</button>
+        </div>
+        <div class="textrow">
+          <input id="adhanQ" placeholder="ابحث عن أذان (مثلًا: adhan makkah)" dir="auto">
+          <button id="adhanSearch">بحث</button>
+        </div>
+        <div id="adhanResults"></div>
+        <p class="muted small">البحث من archive.org. تأكد إن الملف مسموح لك باستخدامه. روابط يوتيوب غير مدعومة لأن تنزيل الصوت منها يخالف شروطهم؛ استخدم ملفًا عندك أو رابطًا مباشرًا.</p>
+      </div>
+    </div>
+
+    <!-- radio -->
+    <div class="tab hidden" id="tab-radio">
+      <h2>الراديو</h2>
+      <div id="stations"></div>
+      <button id="radioStop">إيقاف الراديو</button>
+      <div class="card">
+        <h3>إضافة محطة</h3>
+        <input id="stName" placeholder="اسم المحطة">
+        <input id="stUrl" placeholder="رابط البث (http…)" dir="ltr">
+        <button id="stAdd" class="primary">إضافة</button>
+      </div>
+    </div>
+
+    <!-- more -->
+    <div class="tab hidden" id="tab-more">
+      <div class="card">
+        <h3>تثبيت تطبيق على الشاشة</h3>
+        <p class="muted small">الصق رابط ملف APK مباشر (مثلًا من GitHub Releases). التثبيت يتم تلقائيًا عبر ADB.</p>
+        <input id="apkUrl" placeholder="https://…/app.apk" dir="ltr">
+        <button id="apkGo" class="primary">تنزيل وتثبيت</button>
+        <div id="apkStatus" class="muted small"></div>
+        <button id="updCheck">فحص تحديث TV Hub</button>
+        <div id="updOut" class="small"></div>
+      </div>
+
+      <div class="card">
+        <h3>مرايا الشاشة (Mirroring)</h3>
+        <p><b>أندرويد / سامسونج:</b> من لوحة الإعدادات السريعة اختر <b>Smart View</b> ثم اسم الشاشة. شاشة شاومي فيها Chromecast مدمج.</p>
+        <p><b>آيفون:</b> AirPlay يحتاج تطبيق استقبال على الشاشة. ثبّت AirScreen ثم افتحه، وبعدها اختر «انعكاس الشاشة» من آيفون.</p>
+        <button id="openAirscreen">فتح AirScreen في متجر الشاشة</button>
+      </div>
+
+      <div class="card">
+        <h3>فتح رابط على الشاشة</h3>
+        <div class="textrow">
+          <input id="openUrl" placeholder="https://… أو market://…" dir="ltr">
+          <button id="openGo">فتح</button>
+        </div>
+      </div>
+
+      <div id="termuxCard" class="card hidden">
+        <h3>Termux على الموبايل</h3>
+        <p class="muted small">تنفيذ أوامر في Termux. كل أمر يظهر لك في نافذة تأكيد على الموبايل قبل التشغيل.</p>
+        <div class="chips" id="termuxPresets"></div>
+        <textarea id="termuxCmd" rows="3" dir="ltr" placeholder="pkg install -y nmap"></textarea>
+        <button id="termuxRun" class="primary">تنفيذ</button>
+        <button id="termuxSetup">تجهيز Termux (نسخ أمر التفعيل)</button>
+        <pre id="termuxOut" dir="ltr"></pre>
+      </div>
+
+      <div class="card">
+        <h3>الأمان</h3>
+        <button id="unpair">فصل هذا الجهاز</button>
+        <button id="newPin" class="danger">رمز جديد وفصل كل الأجهزة</button>
+      </div>
+      <p class="muted small center">TV Hub 1.0</p>
+    </div>
+
+    <nav id="tabs">
+      <button data-tab="remote" class="on"><i>🎮</i>تحكم</button>
+      <button data-tab="apps"><i>▦</i>تطبيقات</button>
+      <button data-tab="prayer"><i>🕌</i>الصلاة</button>
+      <button data-tab="radio"><i>📻</i>راديو</button>
+      <button data-tab="more"><i>⋯</i>المزيد</button>
+    </nav>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

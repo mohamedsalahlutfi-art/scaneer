@@ -1,0 +1,17 @@
+{
+  "name": "TV Hub",
+  "short_name": "TV Hub",
+  "description": "ريموت الشاشة ومواقيت الصلاة",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1030",
+  "theme_color": "#0c1030",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
